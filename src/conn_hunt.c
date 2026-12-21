@@ -12,6 +12,7 @@
  */
 #include <zephyr/kernel.h>
 #include <zephyr/bluetooth/bluetooth.h>
+#include <zephyr/bluetooth/conn.h>
 #include <zephyr/logging/log.h>
 #include <zmk/ble.h>
 
@@ -95,7 +96,7 @@ int __wrap_bt_le_adv_stop(void)
 	err = __real_bt_le_adv_stop();
 	adv_running = false;
 	if (hunting_adv) {
-		hunting_adv = false; /* stopped by ZMK: the computer connected or the profile changed */
+		hunting_adv = false; /* stopped by ZMK, e.g. the profile changed */
 		LOG_INF("host hunt over (advertising stopped)");
 	}
 	k_mutex_unlock(&lock);
@@ -126,6 +127,42 @@ static void restart_adv_locked(bool fast)
 	}
 }
 
+static void adv_hunt_end_fn(struct k_work *work);
+static K_WORK_DELAYABLE_DEFINE(adv_hunt_end_work, adv_hunt_end_fn);
+
+/* The computer connected: ZMK's advertising is one-time, so the controller stopped it by itself
+ * and no stop call comes through the wrap. Without this, adv_running stays true and the end of
+ * the hunt would start advertising again while connected. Done in a work item: no waiting in the
+ * Bluetooth thread. */
+static void host_connected_fn(struct k_work *work)
+{
+	ARG_UNUSED(work);
+	k_mutex_lock(&lock, K_FOREVER);
+	adv_running = false;
+	if (hunting_adv) {
+		hunting_adv = false;
+		LOG_INF("host hunt over (connected)");
+	}
+	k_mutex_unlock(&lock);
+	k_work_cancel_delayable(&adv_hunt_end_work);
+}
+
+static K_WORK_DEFINE(host_connected_work, host_connected_fn);
+
+static void on_connected(struct bt_conn *conn, uint8_t err)
+{
+	struct bt_conn_info info;
+
+	if (err || bt_conn_get_info(conn, &info) != 0 || info.role != BT_CONN_ROLE_PERIPHERAL) {
+		return; /* links we open ourselves (halves, caliper) do not matter here */
+	}
+	k_work_submit(&host_connected_work);
+}
+
+BT_CONN_CB_DEFINE(korz_conn_cb) = {
+	.connected = on_connected,
+};
+
 static void adv_hunt_end_fn(struct k_work *work)
 {
 	ARG_UNUSED(work);
@@ -137,8 +174,6 @@ static void adv_hunt_end_fn(struct k_work *work)
 	}
 	k_mutex_unlock(&lock);
 }
-
-static K_WORK_DELAYABLE_DEFINE(adv_hunt_end_work, adv_hunt_end_fn);
 
 static void hunt_device(uint8_t dev)
 {
@@ -153,6 +188,13 @@ static void hunt_device(uint8_t dev)
 	default:
 		break;
 	}
+}
+
+static void hunt_device_stop(void)
+{
+#if IS_ENABLED(CONFIG_KORZ_CALIPER)
+	korz_caliper_hunt(0);
+#endif
 }
 
 static void hunt(uint8_t index)
@@ -180,10 +222,24 @@ static void hunt(uint8_t index)
 /* &bt BT_SEL n */
 int __wrap_zmk_ble_prof_select(uint8_t index)
 {
+	/* a new selection ends the hunts of the previous one */
+	k_mutex_lock(&lock, K_FOREVER);
+	bool was_hunting = hunting_adv;
+
+	hunting_adv = false;
+	k_mutex_unlock(&lock);
+	k_work_cancel_delayable(&adv_hunt_end_work);
+	hunt_device_stop();
+
 	int err = __real_zmk_ble_prof_select(index);
 
 	if (err == 0) {
 		hunt(index);
 	}
+	k_mutex_lock(&lock, K_FOREVER);
+	if (was_hunting && !hunting_adv) {
+		restart_adv_locked(false); /* nothing new to hunt: back to ZMK's normal timing */
+	}
+	k_mutex_unlock(&lock);
 	return err;
 }

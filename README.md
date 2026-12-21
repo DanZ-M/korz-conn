@@ -5,7 +5,7 @@ Connection manager for the korz dongle. Build 1: **hunting**.
 Select a Bluetooth profile with `&bt BT_SEL n` and the dongle hunts for what belongs to it,
 for `CONN_HUNT_SECONDS` (default 60):
 
-* **the computer**: if profile n is bonded and its computer is not connected, the dongle advertises
+* **the computer** (the hunt ends when it connects): if profile n is bonded and its computer is not connected, the dongle advertises
   every 30 - 60 ms instead of ZMK's 100 - 150 ms. ZMK already advertises without stopping, so a
   shorter interval is all there is to gain; the computer still decides when to connect.
   A free profile (not bonded) does not hunt, it waits for pairing.
