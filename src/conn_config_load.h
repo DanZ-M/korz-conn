@@ -2,7 +2,10 @@
 #pragma once
 
 #define CONN_DEV_NONE    0
-#define CONN_DEV_CALIPER 1
+#define CONN_DEV_CALIPER 1 /* device slot 0 */
+#define CONN_DEV_NUMPAD  2 /* device slot 1 */
+#define CONN_DEV_3       3 /* device slot 2 */
+#define CONN_DEV_4       4 /* device slot 3 */
 
 #if __has_include("conn_config.h")
 #include "conn_config.h"
@@ -42,9 +45,9 @@
 #if CONN_HUNT_ADV_MAX_MS < CONN_HUNT_ADV_MIN_MS || CONN_HUNT_ADV_MAX_MS > 10240
 #error "conn_config.h: CONN_HUNT_ADV_MAX_MS must be CONN_HUNT_ADV_MIN_MS..10240"
 #endif
-#if CONN_PROFILE_0_DEVICE < 0 || CONN_PROFILE_0_DEVICE > 1 || CONN_PROFILE_1_DEVICE < 0 || \
-	CONN_PROFILE_1_DEVICE > 1 || CONN_PROFILE_2_DEVICE < 0 || CONN_PROFILE_2_DEVICE > 1 || \
-	CONN_PROFILE_3_DEVICE < 0 || CONN_PROFILE_3_DEVICE > 1 || CONN_PROFILE_4_DEVICE < 0 || \
-	CONN_PROFILE_4_DEVICE > 1
-#error "conn_config.h: CONN_PROFILE_n_DEVICE must be CONN_DEV_NONE or CONN_DEV_CALIPER"
+#if CONN_PROFILE_0_DEVICE < 0 || CONN_PROFILE_0_DEVICE > 4 || CONN_PROFILE_1_DEVICE < 0 || \
+	CONN_PROFILE_1_DEVICE > 4 || CONN_PROFILE_2_DEVICE < 0 || CONN_PROFILE_2_DEVICE > 4 || \
+	CONN_PROFILE_3_DEVICE < 0 || CONN_PROFILE_3_DEVICE > 4 || CONN_PROFILE_4_DEVICE < 0 || \
+	CONN_PROFILE_4_DEVICE > 4
+#error "conn_config.h: CONN_PROFILE_n_DEVICE must be CONN_DEV_NONE, CONN_DEV_CALIPER, CONN_DEV_NUMPAD, CONN_DEV_3 or CONN_DEV_4"
 #endif

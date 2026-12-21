@@ -177,23 +177,25 @@ static void adv_hunt_end_fn(struct k_work *work)
 
 static void hunt_device(uint8_t dev)
 {
-	switch (dev) {
-	case CONN_DEV_CALIPER:
+	/* CONN_DEV_CALIPER is device slot 0, the next ones are slots 1, 2, 3 (see caliper_config.h) */
 #if IS_ENABLED(CONFIG_KORZ_CALIPER)
-		korz_caliper_hunt(CONN_HUNT_SECONDS);
-#else
-		LOG_WRN("profile is linked to the caliper but CONFIG_KORZ_CALIPER is off");
-#endif
-		break;
-	default:
-		break;
+	if (dev >= CONN_DEV_CALIPER && dev - 1 < korz_caliper_slot_count()) {
+		korz_caliper_slot_hunt(dev - 1, CONN_HUNT_SECONDS);
+	} else {
+		LOG_WRN("profile is linked to device %u but the caliper module has no such slot "
+			"(CAL_SLOTS in caliper_config.h)", dev);
 	}
+#else
+	LOG_WRN("profile is linked to a device but CONFIG_KORZ_CALIPER is off");
+#endif
 }
 
 static void hunt_device_stop(void)
 {
 #if IS_ENABLED(CONFIG_KORZ_CALIPER)
-	korz_caliper_hunt(0);
+	for (uint8_t i = 0; i < korz_caliper_slot_count(); i++) {
+		korz_caliper_slot_hunt(i, 0);
+	}
 #endif
 }
 

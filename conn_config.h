@@ -18,7 +18,8 @@
 #define CONN_HUNT_ADV_MAX_MS 60 /* CONN_HUNT_ADV_MIN_MS - 10240 */
 
 /* 2. LINKS ---------------------------------------------------------------------------------
- * The device that belongs to each Bluetooth profile 0 - 4: CONN_DEV_NONE or CONN_DEV_CALIPER.
+ * The device that belongs to each Bluetooth profile 0 - 4: CONN_DEV_NONE, CONN_DEV_CALIPER (slot 0),
+ * CONN_DEV_NUMPAD (slot 1), CONN_DEV_3 (slot 2) or CONN_DEV_4 (slot 3), the device slots of caliper_config.h.
  * Example: the caliper is used with the work computer on profile 2.                          */
 #define CONN_PROFILE_0_DEVICE CONN_DEV_NONE
 #define CONN_PROFILE_1_DEVICE CONN_DEV_NONE
