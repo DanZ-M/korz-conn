@@ -1,0 +1,4 @@
+name: korz-conn
+build:
+  cmake: .
+  kconfig: Kconfig

@@ -1,0 +1,50 @@
+/* korz-conn: reads config/conn_config.h from the ZMK config folder, then fills defaults */
+#pragma once
+
+#define CONN_DEV_NONE    0
+#define CONN_DEV_CALIPER 1
+
+#if __has_include("conn_config.h")
+#include "conn_config.h"
+#endif
+
+#ifndef CONN_HUNT_SECONDS
+#define CONN_HUNT_SECONDS 60
+#endif
+#ifndef CONN_HUNT_ADV_MIN_MS
+#define CONN_HUNT_ADV_MIN_MS 30
+#endif
+#ifndef CONN_HUNT_ADV_MAX_MS
+#define CONN_HUNT_ADV_MAX_MS 60
+#endif
+#ifndef CONN_PROFILE_0_DEVICE
+#define CONN_PROFILE_0_DEVICE CONN_DEV_NONE
+#endif
+#ifndef CONN_PROFILE_1_DEVICE
+#define CONN_PROFILE_1_DEVICE CONN_DEV_NONE
+#endif
+#ifndef CONN_PROFILE_2_DEVICE
+#define CONN_PROFILE_2_DEVICE CONN_DEV_NONE
+#endif
+#ifndef CONN_PROFILE_3_DEVICE
+#define CONN_PROFILE_3_DEVICE CONN_DEV_NONE
+#endif
+#ifndef CONN_PROFILE_4_DEVICE
+#define CONN_PROFILE_4_DEVICE CONN_DEV_NONE
+#endif
+
+#if CONN_HUNT_SECONDS < 0 || CONN_HUNT_SECONDS > 3600
+#error "conn_config.h: CONN_HUNT_SECONDS must be 0..3600"
+#endif
+#if CONN_HUNT_ADV_MIN_MS < 20 || CONN_HUNT_ADV_MIN_MS > 10240
+#error "conn_config.h: CONN_HUNT_ADV_MIN_MS must be 20..10240"
+#endif
+#if CONN_HUNT_ADV_MAX_MS < CONN_HUNT_ADV_MIN_MS || CONN_HUNT_ADV_MAX_MS > 10240
+#error "conn_config.h: CONN_HUNT_ADV_MAX_MS must be CONN_HUNT_ADV_MIN_MS..10240"
+#endif
+#if CONN_PROFILE_0_DEVICE < 0 || CONN_PROFILE_0_DEVICE > 1 || CONN_PROFILE_1_DEVICE < 0 || \
+	CONN_PROFILE_1_DEVICE > 1 || CONN_PROFILE_2_DEVICE < 0 || CONN_PROFILE_2_DEVICE > 1 || \
+	CONN_PROFILE_3_DEVICE < 0 || CONN_PROFILE_3_DEVICE > 1 || CONN_PROFILE_4_DEVICE < 0 || \
+	CONN_PROFILE_4_DEVICE > 1
+#error "conn_config.h: CONN_PROFILE_n_DEVICE must be CONN_DEV_NONE or CONN_DEV_CALIPER"
+#endif
