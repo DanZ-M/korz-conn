@@ -1,0 +1,5 @@
+description: korz-conn commands (show the connections screen, move in it)
+
+compatible: "korz,behavior-conn"
+
+include: one_param.yaml

@@ -1,12 +1,18 @@
 config KORZ_CONN
 	bool "korz conn: connection manager (hunting for the host and devices when a profile is selected)"
 	depends on ZMK_BLE
+	select SETTINGS
 	help
 	  When a Bluetooth profile is selected (&bt BT_SEL n) the dongle hunts for it: it advertises
 	  faster to the computer that profile is bonded to, and searches harder for the device linked
 	  to that profile in config/conn_config.h. All values are in config/conn_config.h.
 
 if KORZ_CONN
+
+config KORZ_CONN_BEHAVIOR
+	bool "&conn behavior (show the connections screen, move in it)"
+	default y
+	depends on DT_HAS_KORZ_BEHAVIOR_CONN_ENABLED
 
 module = KORZ_CONN
 module-str = korz conn

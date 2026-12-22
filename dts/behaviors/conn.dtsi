@@ -1,0 +1,12 @@
+/* korz-conn: &conn CONN_TOGGLE | CONN_OPEN | CONN_CLOSE | CONN_UP | CONN_DOWN | CONN_ENTER | CONN_ESC
+ * (needs #include <dt-bindings/korz/conn.h>) */
+/ {
+    behaviors {
+        /omit-if-no-ref/
+        conn: connections {
+            compatible = "korz,behavior-conn";
+            #binding-cells = <1>;
+            display-name = "Connections";
+        };
+    };
+};

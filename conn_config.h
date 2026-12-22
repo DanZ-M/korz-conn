@@ -4,6 +4,7 @@
  * CONTENTS
  *   1. HUNTING      what happens when you select a Bluetooth profile (&bt BT_SEL n)
  *   2. LINKS        which device belongs to which profile
+ *   3. NAMES        default names of the profiles (hosts) on the connections screen
  */
 
 /* 1. HUNTING ------------------------------------------------------------------------------
@@ -26,3 +27,16 @@
 #define CONN_PROFILE_2_DEVICE CONN_DEV_CALIPER
 #define CONN_PROFILE_3_DEVICE CONN_DEV_NONE
 #define CONN_PROFILE_4_DEVICE CONN_DEV_NONE
+
+/* 3. NAMES ---------------------------------------------------------------------------------
+ * The connections screen (&conn CONN_TOGGLE) lists the Bluetooth profiles as HOSTS. Up to 12
+ * characters, A-Z 0-9 space - . _ ; a name typed on the screen is saved in the dongle and wins
+ * over these. The names of the devices are CAL_SLOT_n_NAME in caliper_config.h.            */
+#define CONN_HOST_0_NAME "HOST 1"
+#define CONN_HOST_1_NAME "HOST 2"
+#define CONN_HOST_2_NAME "HOST 3"
+#define CONN_HOST_3_NAME "HOST 4"
+#define CONN_HOST_4_NAME "HOST 5"
+#define CONN_HOST_5_NAME "HOST 6"
+#define CONN_HOST_6_NAME "HOST 7"
+#define CONN_HOST_7_NAME "HOST 8"

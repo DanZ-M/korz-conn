@@ -36,6 +36,33 @@
 #define CONN_PROFILE_4_DEVICE CONN_DEV_NONE
 #endif
 
+/* names of the Bluetooth profiles (hosts) on the connections screen, up to 12 characters; the names
+ * typed on the screen are saved in the dongle and win over these */
+#ifndef CONN_HOST_0_NAME
+#define CONN_HOST_0_NAME "HOST 1"
+#endif
+#ifndef CONN_HOST_1_NAME
+#define CONN_HOST_1_NAME "HOST 2"
+#endif
+#ifndef CONN_HOST_2_NAME
+#define CONN_HOST_2_NAME "HOST 3"
+#endif
+#ifndef CONN_HOST_3_NAME
+#define CONN_HOST_3_NAME "HOST 4"
+#endif
+#ifndef CONN_HOST_4_NAME
+#define CONN_HOST_4_NAME "HOST 5"
+#endif
+#ifndef CONN_HOST_5_NAME
+#define CONN_HOST_5_NAME "HOST 6"
+#endif
+#ifndef CONN_HOST_6_NAME
+#define CONN_HOST_6_NAME "HOST 7"
+#endif
+#ifndef CONN_HOST_7_NAME
+#define CONN_HOST_7_NAME "HOST 8"
+#endif
+
 #if CONN_HUNT_SECONDS < 0 || CONN_HUNT_SECONDS > 3600
 #error "conn_config.h: CONN_HUNT_SECONDS must be 0..3600"
 #endif
