@@ -33,8 +33,8 @@ Commands: `CONN_TOGGLE`, `CONN_OPEN`, `CONN_CLOSE`, and for keys of your own `CO
 `CONN_ENTER`, `CONN_ESC` (the arrow, Enter and Esc keys do the same).
 
 While it is on, the screen takes keys from the keyboard (arrows, Enter, Esc, Backspace, Delete, letters, digits,
-space, `-`, `.`, Shift+`-` = `_`). It reads keycodes, so it works from any layer (qwerty, number, ...); keys it does not use
-(Shift, Ctrl, F keys, ...) still go to the computer. Mouse keys make no keycode and do nothing here.
+space, `-`, `.`, Shift+`-` = `_`). It reads keycodes, so it works from any layer (qwerty, number, ...); no key reaches the computer
+while the screen is open (a key still held from before is released normally). Mouse keys and the IMU mouse make no keycode and still work.
 
 **Menu**: HOSTS, DEVICES, CLEAR ALL HOSTS, CLEAR ALL DEVICES (a question follows: Enter = yes, Esc = no).
 

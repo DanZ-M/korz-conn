@@ -19,7 +19,6 @@
 #include <zmk/events/endpoint_changed.h>
 #include <zmk/events/ble_active_profile_changed.h>
 #include <zmk/ble.h>
-#include <zmk/hid.h>
 #include <dt-bindings/zmk/hid_usage_pages.h>
 #include <dt-bindings/zmk/modifiers.h>
 #include <korz/conn.h>
@@ -539,19 +538,27 @@ static int key_of(uint32_t id, bool shift)
 	return K_NONE;
 }
 
+static bool shift_down; /* our own Shift: the keyboard's Shift is swallowed while the screen is open */
+
 static int on_keycode(const zmk_event_t *eh)
 {
 	const struct zmk_keycode_state_changed *ev = as_zmk_keycode_state_changed(eh);
 
-	if (ev == NULL || ev->usage_page != HID_USAGE_KEY || ev->keycode > 0xFF) {
+	if (ev == NULL) {
 		return ZMK_EV_EVENT_BUBBLE;
 	}
+	bool keyboard = ev->usage_page == HID_USAGE_KEY && ev->keycode <= 0xFF;
 	uint32_t id = ev->keycode;
 	uint32_t bit = BIT(id % 32);
 
 	if (!ev->state) {
-		if (taken[id / 32] & bit) {
+		/* a release is swallowed only for a key that was pressed while the screen was open; a key
+		 * pressed before stays down on the computer until its own release gets through */
+		if (keyboard && (taken[id / 32] & bit)) {
 			taken[id / 32] &= ~bit;
+			if (id == 0xE1 || id == 0xE5) {
+				shift_down = false;
+			}
 			return ZMK_EV_EVENT_HANDLED;
 		}
 		return ZMK_EV_EVENT_BUBBLE;
@@ -559,14 +566,20 @@ static int on_keycode(const zmk_event_t *eh)
 	if (!s.open) {
 		return ZMK_EV_EVENT_BUBBLE;
 	}
-	bool shift = ((ev->implicit_modifiers | zmk_hid_get_explicit_mods()) &
-		      (MOD_LSFT | MOD_RSFT)) != 0;
-	int k = key_of(id, shift);
-
-	if (k == K_NONE) {
-		return ZMK_EV_EVENT_BUBBLE; /* modifiers and the rest go to the computer */
+	/* while the screen is open no key reaches the computer */
+	if (!keyboard) {
+		return ZMK_EV_EVENT_HANDLED; /* consumer keys and the like: only the press is held back */
 	}
 	taken[id / 32] |= bit;
+	if (id == 0xE1 || id == 0xE5) { /* Shift */
+		shift_down = true;
+		return ZMK_EV_EVENT_HANDLED;
+	}
+	int k = key_of(id, shift_down || (ev->implicit_modifiers & (MOD_LSFT | MOD_RSFT)));
+
+	if (k == K_NONE) {
+		return ZMK_EV_EVENT_HANDLED; /* modifiers, F keys, Tab ...: nothing, and not to the computer */
+	}
 	k_mutex_lock(&lock, K_FOREVER);
 	act(k);
 	k_mutex_unlock(&lock);
